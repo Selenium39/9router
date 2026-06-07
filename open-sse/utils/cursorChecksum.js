@@ -93,10 +93,19 @@ export function generateCursorChecksum(machineId) {
  * @returns {Object} - Headers object
  */
 export function buildCursorHeaders(accessToken, machineId = null, ghostMode = true) {
-  // Clean token if it has prefix
-  const cleanToken = accessToken.includes("::")
-    ? accessToken.split("::")[1]
-    : accessToken;
+  // Clean token: optional :: prefix, JSON quotes, and accidental line wraps from copy/paste
+  let cleanToken = String(accessToken || "").trim();
+  if (cleanToken.startsWith('"') && cleanToken.endsWith('"')) {
+    try {
+      cleanToken = JSON.parse(cleanToken);
+    } catch {
+      cleanToken = cleanToken.slice(1, -1);
+    }
+  }
+  cleanToken = cleanToken.replace(/\s+/g, "");
+  if (cleanToken.includes("::")) {
+    cleanToken = cleanToken.split("::")[1];
+  }
 
   // Generate machine ID if not provided
   const effectiveMachineId = machineId || generateHashed64Hex(cleanToken, "machineId");

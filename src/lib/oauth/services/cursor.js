@@ -14,6 +14,20 @@ import { CURSOR_CONFIG } from "../constants/oauth.js";
  * - storage.serviceMachineId: Machine ID for checksum
  */
 
+/** Strip line breaks/spaces accidentally introduced when copying a JWT from terminal output. */
+export function sanitizeCursorToken(accessToken) {
+  if (!accessToken || typeof accessToken !== "string") return "";
+  let token = accessToken.trim();
+  if (token.startsWith('"') && token.endsWith('"')) {
+    try {
+      token = JSON.parse(token);
+    } catch {
+      token = token.slice(1, -1);
+    }
+  }
+  return token.replace(/\s+/g, "");
+}
+
 export class CursorService {
   constructor() {
     this.config = CURSOR_CONFIG;
@@ -93,14 +107,18 @@ export class CursorService {
    * @param {string} machineId - Machine ID from state.vscdb
    */
   async validateImportToken(accessToken, machineId) {
+    accessToken = sanitizeCursorToken(accessToken);
+
     // Basic validation
-    if (!accessToken || typeof accessToken !== "string") {
+    if (!accessToken) {
       throw new Error("Access token is required");
     }
 
     if (!machineId || typeof machineId !== "string") {
       throw new Error("Machine ID is required");
     }
+
+    machineId = machineId.trim();
 
     // Token format validation (Cursor tokens are typically long strings)
     if (accessToken.length < 50) {

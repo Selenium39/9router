@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CursorService } from "@/lib/oauth/services/cursor";
+import { CursorService, sanitizeCursorToken } from "@/lib/oauth/services/cursor";
 import { createProviderConnection } from "@/models";
 
 /**
@@ -32,7 +32,7 @@ export async function POST(request) {
 
     // Validate token by making API call
     const tokenData = await cursorService.validateImportToken(
-      accessToken.trim(),
+      sanitizeCursorToken(accessToken),
       machineId.trim()
     );
 
